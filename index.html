@@ -201,6 +201,7 @@ async function load() {
         if (!(dep > 0)) return null;
         return {
           dep, leave: leave > 0 ? leave : dep,
+          arrive: end > 0 ? end : (leave > 0 ? leave : dep) + (tp.duration || 0) * 1000,
           late: aimed > 0 ? Math.round((dep - aimed) / 60000) : 0,
           min: Math.round((tp.duration || (end - leave) / 1000) / 60),
           lines: metro.map(l => l.line.publicCode),
@@ -246,7 +247,7 @@ function render() {
     $("heroBig").innerHTML = t.min + " <small>min</small>";
     $("heroWhat").textContent = "Linje " + t.lines.join(" → ") + " fra " + t.from + " kl. " + clock(t.dep) + " (" + inText(t.dep, now) + ")";
     const go = Math.floor((t.leave - now) / 60000);
-    $("heroLeave").textContent = go <= 0 ? "Gå nå" : "Gå hjemmefra kl. " + clock(t.leave) + " (om " + go + " min)";
+    $("heroLeave").textContent = (go <= 0 ? "Gå nå" : "Gå hjemmefra kl. " + clock(t.leave) + " (om " + go + " min)") + " · fremme kl. " + clock(t.arrive);
   } else {
     $("hero").hidden = true;
   }
@@ -264,7 +265,7 @@ function render() {
       const via = t.change ? ` · bytt på ${esc(t.change)} til ${esc(t.lines[1])}` : "";
       const later = r.more.length ? `<div class="later">Senere: ${r.more.map(m => clock(m.dep)).join(", ")}</div>` : "";
       head = `<div class="disc ${cls}" aria-label="Linje ${esc(t.lines[0])}">${esc(t.lines[0])}</div>
-        <div><div class="name">${esc(t.to)}</div><div class="meta"><b>${clock(t.dep)}</b> ${inText(t.dep, now)} fra ${esc(t.from)}${late}${via}</div>${later}</div>
+        <div><div class="name">${esc(t.to)}</div><div class="meta"><b>${clock(t.dep)}</b> ${inText(t.dep, now)} fra ${esc(t.from)}${late}${via}</div><div class="later">Gå ${clock(t.leave)} · fremme <b style="color:var(--ink);font-weight:600">${clock(t.arrive)}</b></div>${later}</div>
         <div class="right"><div class="mins${r === best ? " best" : ""}">${t.min} min</div><div class="marka">${esc(r.marka)}${chev}</div></div>`;
     }
     const tours = isOpen ? `<div class="tours"><h3>Turforslag herfra</h3>${(TOURS[r.key] || []).map(x => `
