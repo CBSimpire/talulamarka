@@ -122,24 +122,30 @@
 // Startpunkt og innfallsporter. Koordinatene er omtrentlige; Entur finner nærmeste T-banestasjon.
 const HOME = { lat: 59.9199, lon: 10.7940 };   // Bussholdeplassen Gladengveien (linje 21)
 const PLACES = [
-  { key: "godlia",         name: "Godlia",         marka: "Østmarka",  lat: 59.9060, lon: 10.8330 },
-  { key: "haugerud",       name: "Haugerud",       marka: "Østmarka",  lat: 59.9220, lon: 10.8545 },
-  { key: "boler",          name: "Bøler",          marka: "Østmarka",  lat: 59.8850, lon: 10.8450 },
-  { key: "skullerud",      name: "Skullerud",      marka: "Østmarka",  lat: 59.8630, lon: 10.8390 },
-  { key: "ellingsrud",     name: "Ellingsrudåsen", marka: "Østmarka",  lat: 59.9365, lon: 10.9155 },
-  { key: "sognsvann",      name: "Sognsvann",      marka: "Nordmarka", lat: 59.9760, lon: 10.7330 },
-  { key: "frognerseteren", name: "Frognerseteren", marka: "Nordmarka", lat: 59.9775, lon: 10.6780 },
+  { key: "ulsrud",         name: "Ulsrud",         marka: "Østmarka",  lat: 59.88944, lon: 10.84917 },
+  { key: "boler",          name: "Bøler",          marka: "Østmarka",  lat: 59.88361, lon: 10.84278 },
+  { key: "bogerud",        name: "Bogerud",        marka: "Østmarka",  lat: 59.87528, lon: 10.84194 },
+  { key: "skullerud",      name: "Skullerud",      marka: "Østmarka",  lat: 59.86611, lon: 10.83917 },
+  { key: "trosterud",      name: "Trosterud",      marka: "Østmarka",  lat: 59.92667, lon: 10.86361 },
+  { key: "ellingsrud",     name: "Ellingsrudåsen", marka: "Østmarka",  lat: 59.93583, lon: 10.91639 },
+  { key: "sognsvann",      name: "Sognsvann",      marka: "Nordmarka", lat: 59.96694, lon: 10.73389 },
+  { key: "frognerseteren", name: "Frognerseteren", marka: "Nordmarka", lat: 59.97889, lon: 10.67778 },
 ];
 // Turforslag per stasjon. Distanser fra ut.no, Oslo kommune og Skiforeningen. Åpningstider står ikke her: de endrer seg, sjekk stuens egen side.
 const MAP = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
 const TOURS = {
-  godlia: [
-    { t: "Ulsrudvann rundt", d: "Ca. 1,8 km merket sti rundt vannet. Kort og fin tur. Start fra Ulsrud stasjon, to stopp lenger på linje 3.", map: MAP("Ulsrudvann, Oslo") },
-    { t: "Nøklevann rundt", d: "Ca. 11 km grusvei rundt vannet, forbi Sarabråten og markastua Rustadsaga. Start fra Ulsrud stasjon.", season: "Sommer", map: MAP("Nøklevann, Oslo"), link: ["Turbeskrivelse", "https://ut.no/turforslag/1110939"] },
+  ulsrud: [
+    { t: "Ulsrudvann rundt", d: "Ca. 1,8 km merket sti rundt vannet, rett ved stasjonen. Kort og fin tur.", map: MAP("Ulsrudvann, Oslo") },
+    { t: "Nøklevann rundt", d: "Ca. 11 km grusvei rundt vannet, forbi Sarabråten og markastua Rustadsaga. Kan kortes til ca. 8 km ved å avslutte på Bogerud stasjon.", season: "Sommer", map: MAP("Nøklevann, Oslo"), link: ["Turbeskrivelse", "https://ut.no/turforslag/1110939"] },
   ],
-  haugerud: [
-    { t: "Til Lutvann", d: "Ca. 1 km grusvei fra Trosterud stasjon (ett stopp lenger på linje 2) til badeplassen i nordenden.", map: MAP("Lutvann, Oslo") },
-    { t: "Lutvann rundt", d: "Ca. 5,4 km merket rundtur på kupert sti med fin utsikt. Start fra Trosterud.", season: "Sommer", map: MAP("Lutvann, Oslo"), link: ["Turbeskrivelse", "https://ut.no/turforslag/115659"] },
+  bogerud: [
+    { t: "Til Rustadsaga", d: "Ca. 1 km fra stasjonen til markastua ved sørenden av Nøklevann.", map: MAP("Rustadsaga, Oslo"), link: ["Om stua", "https://ut.no/hytte/10988/rustadsaga"] },
+    { t: "Bråten badeplass", d: "Ca. 2 km til badeplassen sørvest i Nøklevann. Skiløyper rundt vannet om vinteren.", map: MAP("Bråten badeplass, Nøklevann, Oslo") },
+  ],
+  trosterud: [
+    { t: "Til Lutvann", d: "Ca. 1 km grusvei fra stasjonen til badeplassen i nordenden av Lutvann.", map: MAP("Lutvann, Oslo") },
+    { t: "Lutvann rundt", d: "Ca. 5,4 km merket rundtur på kupert sti med fin utsikt.", season: "Sommer", map: MAP("Lutvann, Oslo"), link: ["Turbeskrivelse", "https://ut.no/turforslag/115659"] },
+    { t: "Til Lauvtjern", d: "Ca. 5 km tur/retur via Lutvann til et høytliggende tjern med leirplasser.", season: "Sommer", map: MAP("Lauvtjern, Oslo"), link: ["Turbeskrivelse", "https://ut.no/turforslag/115856"] },
   ],
   boler: [
     { t: "Til Rustadsaga", d: "Markastue med kafé ved sørenden av Nøklevann, like ved Bøler. Barnevennlig, fin turvei fra Haraløkka.", map: MAP("Rustadsaga, Oslo"), link: ["Om stua", "https://ut.no/hytte/10988/rustadsaga"] },
@@ -163,7 +169,7 @@ const TOURS = {
 };
 // Stasjoner med preparerte skiløyper i nærheten. Lenken åpner Løyper.net sin åpne side; ingen data hentes inn hit.
 const LOYPER = "https://www.loyper.net/location/oslokommune";
-const SKI = new Set(["godlia", "boler", "skullerud", "ellingsrud", "sognsvann", "frognerseteren"]);
+const SKI = new Set(["ulsrud", "boler", "bogerud", "skullerud", "ellingsrud", "sognsvann", "frognerseteren"]);
 const API = "https://api.entur.io/journey-planner/v3/graphql";
 const CLIENT = "cbsimpire-talulamarka";
 const REFRESH_MS = 60 * 1000;      // hent nye tider hvert minutt mens siden er åpen
@@ -193,7 +199,7 @@ async function load() {
     const data = json.data || {};
     const next = {};
     for (const p of PLACES) {
-      next[p.key] = ((data[p.key] && data[p.key].tripPatterns) || []).map(tp => {
+      const all = ((data[p.key] && data[p.key].tripPatterns) || []).map(tp => {
         const metro = (tp.legs || []).filter(l => l.mode === "metro" && l.line && l.line.publicCode);
         if (!metro.length) return null;
         const dep = Date.parse(metro[0].expectedStartTime), aimed = Date.parse(metro[0].aimedStartTime);
@@ -210,6 +216,9 @@ async function load() {
           to: (metro[metro.length - 1].toPlace && metro[metro.length - 1].toPlace.name) || p.name,
         };
       }).filter(Boolean).sort((a, b) => a.dep - b.dep);
+      // Bruk helst reiser som ender på akkurat denne stasjonen, ikke en nabostasjon.
+      const exact = all.filter(t => t.to === p.name);
+      next[p.key] = exact.length ? exact : all;
     }
     trips = next; loadedAt = Date.now();
     $("err").style.display = "none";
