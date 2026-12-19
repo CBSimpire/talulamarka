@@ -131,7 +131,7 @@ const PLACES = [
   { key: "frognerseteren", name: "Frognerseteren", marka: "Nordmarka", lat: 59.9775, lon: 10.6780 },
 ];
 // Turforslag per stasjon. Distanser fra ut.no, Oslo kommune og Skiforeningen. Åpningstider står ikke her: de endrer seg, sjekk stuens egen side.
-const MAP = q => "https://maps.apple.com/?q=" + encodeURIComponent(q);
+const MAP = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
 const TOURS = {
   godlia: [
     { t: "Ulsrudvann rundt", d: "Ca. 1,8 km merket sti rundt vannet. Kort og fin tur. Start fra Ulsrud stasjon, to stopp lenger på linje 3.", map: MAP("Ulsrudvann, Oslo") },
@@ -161,6 +161,9 @@ const TOURS = {
     { t: "Skjennungstua og Ullevålseter til Sognsvann", d: "Ca. 11,6 km én vei, rundt 4 timer. To markastuer underveis, og du tar T-banen hjem fra Sognsvann.", map: MAP("Skjennungstua, Oslo"), link: ["Turbeskrivelse", "https://ut.no/turforslag/1113995"] },
   ],
 };
+// Stasjoner med preparerte skiløyper i nærheten. Lenken åpner Løyper.net sin åpne side; ingen data hentes inn hit.
+const LOYPER = "https://www.loyper.net/location/oslokommune";
+const SKI = new Set(["godlia", "boler", "skullerud", "ellingsrud", "sognsvann", "frognerseteren"]);
 const API = "https://api.entur.io/journey-planner/v3/graphql";
 const CLIENT = "cbsimpire-talulamarka";
 const REFRESH_MS = 60 * 1000;      // hent nye tider hvert minutt mens siden er åpen
@@ -268,7 +271,7 @@ function render() {
       <div class="tour"><div class="t">${esc(x.t)}${x.season ? `<span class="tag">${esc(x.season)}</span>` : ""}</div>
         <div class="d">${esc(x.d)}</div>
         <div class="links"><a href="${esc(x.map)}" target="_blank" rel="noopener">Kart</a>${x.link ? `<a href="${esc(x.link[1])}" target="_blank" rel="noopener">${esc(x.link[0])}</a>` : ""}</div>
-      </div>`).join("")}<div class="note">Åpningstider for markastuene varierer. Sjekk stuens side før du går.</div></div>` : "";
+      </div>`).join("")}${SKI.has(r.key) ? `<div class="tour"><div class="t">Skiføre</div><div class="d">Se når løypene sist ble kjørt, på Løyper.net sitt åpne kart.</div><div class="links"><a href="${LOYPER}" target="_blank" rel="noopener">Løypestatus hos Løyper.net</a></div></div>` : ""}<div class="note">Åpningstider for markastuene varierer. Sjekk stuens side før du går.</div></div>` : "";
     return `<li class="item${isOpen ? " open" : ""}"><button class="row" data-key="${r.key}" aria-expanded="${isOpen}">${head}</button>${tours}</li>`;
   }).join("");
 }
