@@ -56,6 +56,12 @@
   .chips .at { border: 2px solid #FFFFFF; padding: 6px 12px; }
 
   .tabs { display: flex; gap: 6px; }
+  .from { display: flex; align-items: center; gap: 10px; margin-top: -6px; }
+  .from .lbl { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; flex: none; }
+  .from .seg { display: flex; flex: 1; border: 2px solid var(--red); }
+  .from button { flex: 1; height: 40px; border: 0; background: #FFFFFF; color: var(--red); font-size: 15px; font-weight: 800; }
+  .from button + button { border-left: 2px solid var(--red); }
+  .from button[aria-pressed="true"] { background: var(--red); color: #FFFFFF; }
   .tabs button { flex: 1; height: 44px; border: 2px solid var(--red); background: #FFFFFF; color: var(--red); font-size: 15px; font-weight: 800; }
   .tabs button[aria-pressed="true"] { background: var(--red); color: #FFFFFF; }
 
@@ -103,9 +109,17 @@
     </button>
   </div>
 
+  <div class="from" role="group" aria-label="Velg startstasjon">
+    <span class="lbl">Fra</span>
+    <div class="seg">
+      <button data-s="ensjo" aria-pressed="true">Ensjø</button>
+      <button data-s="helsfyr" aria-pressed="false">Helsfyr</button>
+    </div>
+  </div>
+
   <div class="photo">
-    <img class="mink" src="img/mink.jpg" alt="Mink på isen ved en åpen råk, i lavt vintersollys" width="780" height="846">
-    <img class="train" src="img/tbane.png" alt="T-banetog mot Bergkrystallen" width="420" height="291">
+    <img class="mink" src="mink.jpg" alt="Mink på isen ved en åpen råk, i lavt vintersollys" width="780" height="846">
+    <img class="train" src="tbane.png" alt="T-banetog mot Bergkrystallen" width="420" height="291">
     <h1>T-bane<br>til marka</h1>
   </div>
 
@@ -131,7 +145,7 @@
 
   <footer>
     <div class="txt">
-      Fra holdeplassen Gladengveien. Reisetid er hele turen, med gange.<br>
+      Reisetid er hele turen med gange: fra Gladengveien via Ensjø, eller fra Etterstadsletta via Helsfyr.<br>
       Data: <a href="https://entur.no" rel="noopener">Entur</a>, under <a href="https://data.norge.no/nlod/no/2.0" rel="noopener">NLOD</a>.<br>
       T-banefoto: Thierry Gschwind / Wikimedia Commons, <a href="https://creativecommons.org/licenses/by/3.0/deed.no" rel="noopener">CC BY 3.0</a>, utklippet.
     </div>
@@ -142,7 +156,12 @@
 <script>
 "use strict";
 // Startpunkt og innfallsporter. Koordinatene er omtrentlige; Entur finner nærmeste T-banestasjon.
-const HOME = { lat: 59.9199, lon: 10.7940 };   // Bussholdeplassen Gladengveien (linje 21)
+const STARTS = {
+  ensjo:   { name: "Gladengveien", lat: 59.91985, lon: 10.79669 },   // Gladengveien, går til Ensjø T-banestasjon
+  helsfyr: { name: "Etterstadsletta", lat: 59.90992, lon: 10.79960 },   // Etterstadsletta, går til Helsfyr T-banestasjon
+};
+let startKey = "ensjo";
+try { const saved = localStorage.getItem("talulamarka-start"); if (STARTS[saved]) startKey = saved; } catch (e) {}
 const PLACES = [
   { key: "ulsrud",         name: "Ulsrud",         marka: "Østmarka",  lat: 59.88944, lon: 10.84917 },
   { key: "boler",          name: "Bøler",          marka: "Østmarka",  lat: 59.88361, lon: 10.84278 },
@@ -197,7 +216,7 @@ const CLIENT = "cbsimpire-talulamarka";
 const REFRESH_MS = 60 * 1000;      // hent nye tider hvert minutt mens siden er åpen
 const TRIPS = 4;                   // antall avganger per stasjon
 
-let trips = {}, loadedAt = 0, filter = "alle", busy = false, timer = null;
+let trips = {}, loadedAt = 0, filter = "alle", busy = false, again = false, timer = null;
 const open = new Set();
 const $ = id => document.getElementById(id);
 const fmt = new Intl.DateTimeFormat("nb-NO", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Oslo" });
@@ -206,12 +225,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 
 function query() {
   return "{" + PLACES.map(p =>
-    `${p.key}: trip(from:{coordinates:{latitude:${HOME.lat},longitude:${HOME.lon}}}, to:{coordinates:{latitude:${p.lat},longitude:${p.lon}}}, numTripPatterns:${TRIPS}, modes:{accessMode:foot, egressMode:foot, transportModes:[{transportMode:metro}]}) { tripPatterns { expectedStartTime expectedEndTime duration legs { mode aimedStartTime expectedStartTime fromPlace { name } toPlace { name } line { publicCode } } } }`
+    `${p.key}: trip(from:{coordinates:{latitude:${STARTS[startKey].lat},longitude:${STARTS[startKey].lon}}}, to:{coordinates:{latitude:${p.lat},longitude:${p.lon}}}, numTripPatterns:${TRIPS}, modes:{accessMode:foot, egressMode:foot, transportModes:[{transportMode:metro}]}) { tripPatterns { expectedStartTime expectedEndTime duration legs { mode aimedStartTime expectedStartTime fromPlace { name } toPlace { name } line { publicCode } } } }`
   ).join(" ") + "}";
 }
 
 async function load() {
-  if (busy) return;
+  if (busy) { again = true; return; }
+  const asked = startKey;
   busy = true; $("refresh").classList.add("spin");
   try {
     const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", "ET-Client-Name": CLIENT }, body: JSON.stringify({ query: query() }) });
@@ -242,6 +262,7 @@ async function load() {
       const exact = all.filter(t => t.to === p.name);
       next[p.key] = exact.length ? exact : all;
     }
+    if (asked !== startKey) return;   // valget ble endret mens vi hentet
     trips = next; loadedAt = Date.now();
     $("err").style.display = "none";
   } catch (e) {
@@ -249,6 +270,7 @@ async function load() {
     $("err").style.display = "block";
   } finally {
     busy = false; $("refresh").classList.remove("spin");
+    if (again || asked !== startKey) { again = false; setTimeout(load, 0); }
     render();
   }
 }
@@ -267,7 +289,7 @@ function inText(ms, now) {
 
 function render() {
   const now = Date.now();
-  $("status").textContent = (loadedAt ? "Oppdatert " + clock(loadedAt) : (busy ? "Henter avganger" : "Ingen data ennå")) + " · fra Gladengveien";
+  $("status").textContent = (loadedAt ? "Oppdatert " + clock(loadedAt) : (busy ? "Henter avganger" : "Ingen data ennå")) + " · fra " + STARTS[startKey].name;
   if (!loadedAt) return;
 
   const all = board(now), best = all.find(r => r.trip);
@@ -318,6 +340,20 @@ function start() {
 }
 
 $("refresh").addEventListener("click", load);
+function showStart() {
+  document.querySelectorAll(".from button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.s === startKey)));
+}
+document.querySelectorAll(".from button").forEach(b => b.addEventListener("click", () => {
+  if (b.dataset.s === startKey) return;
+  startKey = b.dataset.s;
+  try { localStorage.setItem("talulamarka-start", startKey); } catch (e) {}
+  showStart();
+  trips = {}; loadedAt = 0; open.clear();
+  $("hero").hidden = true;
+  $("list").innerHTML = '<li class="msg">Henter avganger …</li>';
+  render(); load();
+}));
+showStart();
 $("list").addEventListener("click", e => {
   const b = e.target.closest("button.row");
   if (!b) return;
