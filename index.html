@@ -7,100 +7,118 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Marka">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121413" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="color-scheme" content="light">
 <title>T-bane til marka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #FFFFFF; --card: #F2F4F3; --ink: #111111; --gray: #11111199; --line: #1111111A;
-    --ost: #2E7D4F; --nord: #1F6A8A; --accent: #2E7D4F; --late: #B4530F;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #121413; --card: #1E2220; --ink: #EDEFEE; --gray: #EDEFEE99; --line: #EDEFEE1F; --accent: #5CC08A; --late: #F0A060; }
-  }
+  :root { --red: #D7192F; --line-bg: #F2D43D; --line-fg: #111111; --rule: #E6E6E6; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); }
+  html, body { margin: 0; background: #FFFFFF; color: var(--red); }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    font-family: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
-    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   }
-  main { max-width: 560px; margin: 0 auto; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 16px; }
-  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
-  .sub { color: var(--gray); font-size: 14px; margin-top: 2px; }
+  main { max-width: 520px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
   button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .refresh { width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--line); background: transparent; display: grid; place-items: center; flex: none; }
+  a { color: var(--red); }
+
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .kicker { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+  .status { font-size: 12px; font-weight: 500; margin-top: 3px; }
+  .refresh { width: 44px; height: 44px; border-radius: 22px; border: 2px solid var(--red); background: #FFFFFF; color: var(--red); display: grid; place-items: center; padding: 0; flex: none; }
   .refresh svg { width: 20px; height: 20px; }
   .refresh.spin svg { animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .hero { background: var(--card); border-radius: 18px; padding: 16px 18px; margin-bottom: 16px; }
-  .hero .label { color: var(--gray); font-size: 15px; }
-  .hero .big { font-size: 40px; font-weight: 700; line-height: 1.1; margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
-  .hero .big small { font-size: 22px; font-weight: 600; }
-  .hero .what { font-size: 15px; }
-  .hero .leave { margin-top: 6px; font-size: 15px; font-weight: 600; color: var(--accent); }
+  .photo { position: relative; margin: -4px -20px 0; aspect-ratio: 390 / 423; overflow: hidden; background: #C9D3E6; }
+  .photo .mink { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo .train { position: absolute; right: -2.5%; bottom: 1.5%; width: 38.5%; height: auto; display: block; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35)); }
+  .photo h1 { margin: 0; position: absolute; left: 4.6%; top: 8%; font-size: clamp(56px, 18.5vw, 96px); line-height: 0.9; font-weight: 700; letter-spacing: -0.04em; color: var(--red); transform: rotate(-7deg); transform-origin: left top; white-space: nowrap; }
+  @media (min-width: 560px) { .photo { margin: 0; } .photo h1 { font-size: 96px; } }
 
-  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
-  .tabs button { flex: 1; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: transparent; font-size: 15px; }
-  .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+  .err { border: 2px solid var(--red); padding: 12px 14px; font-size: 14px; font-weight: 600; display: none; }
 
-  ul { list-style: none; margin: 0; padding: 0; }
-  .row { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  li.row:last-child { border-bottom: 0; }
-  .disc { width: 34px; height: 34px; display: grid; place-items: center; color: #FFF; font-weight: 700; font-size: 16px; }
-  .disc.ost { background: var(--ost); border-radius: 50%; }
-  .disc.nord { background: var(--nord); border-radius: 8px; }
-  .name { font-size: 17px; font-weight: 600; }
-  .meta { color: var(--gray); font-size: 14px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .meta b { color: var(--ink); font-weight: 600; }
-  .meta .late { color: var(--late); font-weight: 600; }
-  .later { color: var(--gray); font-size: 13px; margin-top: 3px; font-variant-numeric: tabular-nums; }
-  .right { text-align: right; }
-  .mins { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .mins.best { color: var(--accent); }
-  .marka { color: var(--gray); font-size: 13px; margin-top: 2px; }
+  .hero { position: relative; background: var(--red); color: #FFFFFF; padding: 20px 20px 22px; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; right: -14px; top: -14px; width: 120px; height: 96px; background-image: radial-gradient(rgba(255,255,255,0.32) 2.2px, transparent 2.6px); background-size: 9px 9px; }
+  .hero > div { position: relative; display: flex; flex-direction: column; gap: 4px; }
+  .hero .label { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  .hero .big { font-size: 104px; line-height: 0.9; font-weight: 900; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+  .hero .big small { font-size: 30px; letter-spacing: -0.01em; font-weight: 800; }
+  .hero .where { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; margin-top: 6px; }
+  .hero .what { font-size: 15px; font-weight: 500; line-height: 1.45; }
+  .chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .chips span { font-size: 15px; font-weight: 800; padding: 8px 12px; }
+  .chips .go { background: #FFFFFF; color: var(--red); }
+  .chips .at { border: 2px solid #FFFFFF; padding: 6px 12px; }
 
-  li.item { border-bottom: 1px solid var(--line); }
-  li.item:last-child { border-bottom: 0; }
-  li.item > .row { border-bottom: 0; width: 100%; text-align: left; background: none; border-left: 0; border-right: 0; border-top: 0; padding: 12px 0; }
-  .chev { display: inline-block; width: 10px; margin-left: 4px; transition: transform 0.2s; }
+  .tabs { display: flex; gap: 6px; }
+  .tabs button { flex: 1; height: 44px; border: 2px solid var(--red); background: #FFFFFF; color: var(--red); font-size: 15px; font-weight: 800; }
+  .tabs button[aria-pressed="true"] { background: var(--red); color: #FFFFFF; }
+
+  ul { list-style: none; margin: 0; padding: 0; border-top: 3px solid var(--red); }
+  li.item { border-bottom: 1px solid var(--rule); }
+  .row { display: grid; grid-template-columns: 74px minmax(0, 1fr) 34px; gap: 12px; align-items: center; width: 100%; padding: 14px 0; border: 0; background: none; text-align: left; }
+  .mins { font-size: 40px; font-weight: 900; letter-spacing: -0.04em; line-height: 0.95; font-variant-numeric: tabular-nums; }
+  .mins small { display: block; font-size: 13px; font-weight: 700; letter-spacing: 0; margin-top: 2px; }
+  .name { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+  .meta { font-size: 14px; margin-top: 2px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .meta b { font-weight: 700; }
+  .late { font-weight: 800; white-space: nowrap; }
+  .side { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .disc { width: 34px; height: 34px; display: grid; place-items: center; background: var(--line-bg); color: var(--line-fg); font-weight: 800; font-size: 16px; }
+  .disc.ost { border-radius: 17px; }
+  .disc.nord { border-radius: 6px; }
+  .chev { width: 14px; height: 14px; transition: transform 0.2s; }
   .open .chev { transform: rotate(180deg); }
-  .tours { padding: 0 0 14px 46px; }
-  .tours h3 { font-size: 13px; font-weight: 600; color: var(--gray); margin: 0 0 6px; }
-  .tour { background: var(--card); border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
-  .tour .t { font-size: 15px; font-weight: 600; }
-  .tour .d { color: var(--gray); font-size: 13px; margin-top: 2px; line-height: 1.4; }
-  .tour .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 6px; background: var(--line); color: var(--ink); margin-left: 6px; vertical-align: 1px; }
-  .tour .links { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
-  .tour .links a { font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 600; }
-  .tours .note { color: var(--gray); font-size: 12px; margin-top: 8px; }
-  .msg { text-align: center; color: var(--gray); padding: 32px 8px; font-size: 15px; }
-  .err { background: var(--card); border-radius: 12px; padding: 12px 14px; font-size: 14px; margin-bottom: 12px; color: var(--late); display: none; }
-  footer { color: var(--gray); font-size: 12px; text-align: center; margin-top: 24px; line-height: 1.5; }
-  footer a { color: inherit; }
+
+  .tours { display: flex; flex-direction: column; gap: 12px; padding: 0 0 16px; }
+  .tours h3 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .tour { border: 2px solid var(--red); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .tour .t { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tag { background: var(--red); color: #FFFFFF; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 6px; }
+  .tour .d { font-size: 14px; line-height: 1.45; }
+  .links { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 2px; }
+  .links a { font-size: 14px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+  .note { font-size: 12px; }
+  .msg { text-align: center; padding: 32px 8px; font-size: 15px; font-weight: 600; }
+
+  footer { margin-top: 4px; padding-top: 14px; border-top: 3px solid var(--red); display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+  footer .txt { font-size: 12px; line-height: 1.5; }
+  footer .dots { width: 88px; height: 44px; flex: none; background-image: radial-gradient(var(--red) 2.2px, transparent 2.6px); background-size: 8px 8px; }
 </style>
 </head>
 <body>
 <main>
-  <header>
+  <div class="top">
     <div>
-      <h1>T-bane til marka</h1>
-      <div class="sub" id="status">Henter avganger …</div>
+      <div class="kicker">Oslo · T-bane · Live</div>
+      <div class="status" id="status">Henter avganger …</div>
     </div>
     <button class="refresh" id="refresh" aria-label="Oppdater">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
     </button>
-  </header>
+  </div>
 
-  <div class="err" id="err"></div>
+  <div class="photo">
+    <img class="mink" src="img/mink.jpg" alt="Mink på isen ved en åpen råk, i lavt vintersollys" width="780" height="846">
+    <img class="train" src="img/tbane.png" alt="T-banetog mot Bergkrystallen" width="420" height="291">
+    <h1>T-bane<br>til marka</h1>
+  </div>
 
-  <section class="hero" id="hero" hidden>
-    <div class="label" id="heroLabel">Raskest til marka</div>
-    <div class="big" id="heroBig"></div>
-    <div class="what" id="heroWhat"></div>
-    <div class="leave" id="heroLeave"></div>
+  <div class="err" id="err" role="alert"></div>
+
+  <section class="hero" id="hero" aria-label="Raskest nå" hidden>
+    <div>
+      <div class="label">Raskest nå</div>
+      <div class="big" id="heroBig"></div>
+      <div class="where" id="heroWhere"></div>
+      <div class="what" id="heroWhat"></div>
+      <div class="chips"><span class="go" id="heroGo"></span><span class="at" id="heroAt"></span></div>
+    </div>
   </section>
 
   <div class="tabs" role="group" aria-label="Velg marka">
@@ -112,8 +130,12 @@
   <ul id="list"><li class="msg">Henter avganger …</li></ul>
 
   <footer>
-    Fra holdeplassen Gladengveien. Reisetiden gjelder hele turen, også gangen til og fra T-banen.<br>
-    Data: <a href="https://entur.no" rel="noopener">Entur</a>, under <a href="https://data.norge.no/nlod/no/2.0" rel="noopener">NLOD</a>.
+    <div class="txt">
+      Fra holdeplassen Gladengveien. Reisetid er hele turen, med gange.<br>
+      Data: <a href="https://entur.no" rel="noopener">Entur</a>, under <a href="https://data.norge.no/nlod/no/2.0" rel="noopener">NLOD</a>.<br>
+      T-banefoto: Thierry Gschwind / Wikimedia Commons, <a href="https://creativecommons.org/licenses/by/3.0/deed.no" rel="noopener">CC BY 3.0</a>, utklippet.
+    </div>
+    <div class="dots" aria-hidden="true"></div>
   </footer>
 </main>
 
@@ -245,37 +267,40 @@ function inText(ms, now) {
 
 function render() {
   const now = Date.now();
-  $("status").textContent = loadedAt ? "Oppdatert " + clock(loadedAt) : (busy ? "Henter avganger …" : "Ingen data ennå");
+  $("status").textContent = (loadedAt ? "Oppdatert " + clock(loadedAt) : (busy ? "Henter avganger" : "Ingen data ennå")) + " · fra Gladengveien";
   if (!loadedAt) return;
 
   const all = board(now), best = all.find(r => r.trip);
   if (best) {
     const t = best.trip;
-    $("hero").hidden = false;
-    $("heroLabel").textContent = "Raskest til marka: " + t.to;
-    $("heroBig").innerHTML = t.min + " <small>min</small>";
-    $("heroWhat").textContent = "Linje " + t.lines.join(" → ") + " fra " + t.from + " kl. " + clock(t.dep) + " (" + inText(t.dep, now) + ")";
     const go = Math.floor((t.leave - now) / 60000);
-    $("heroLeave").textContent = (go <= 0 ? "Gå nå" : "Gå hjemmefra kl. " + clock(t.leave) + " (om " + go + " min)") + " · fremme kl. " + clock(t.arrive);
+    $("hero").hidden = false;
+    $("heroBig").innerHTML = t.min + "<small> min</small>";
+    $("heroWhere").textContent = t.to + " · " + best.marka;
+    $("heroWhat").textContent = "Linje " + t.lines.join(" → ") + " fra " + t.from + " kl. " + clock(t.dep) + " (" + inText(t.dep, now) + ")";
+    $("heroGo").textContent = go <= 0 ? "Gå nå" : "Gå " + clock(t.leave);
+    $("heroAt").textContent = "Fremme " + clock(t.arrive);
   } else {
     $("hero").hidden = true;
   }
 
+  const chev = `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
   const rows = all.filter(r => filter === "alle" || r.marka === filter);
   if (!rows.some(r => r.trip)) { $("list").innerHTML = '<li class="msg">Ingen T-bane akkurat nå.</li>'; return; }
   $("list").innerHTML = rows.map(r => {
     const t = r.trip, cls = r.marka === "Nordmarka" ? "nord" : "ost", isOpen = open.has(r.key);
-    const chev = `<span class="chev" aria-hidden="true">▾</span>`;
     let head;
     if (!t) {
-      head = `<div class="disc ${cls}">–</div><div><div class="name">${esc(r.name)}</div><div class="meta">Ingen avgang nå</div></div><div class="right"><div class="mins">–</div><div class="marka">${esc(r.marka)}${chev}</div></div>`;
+      head = `<div class="mins">–</div><div><div class="name">${esc(r.name)}</div><div class="meta">Ingen avgang nå · ${esc(r.marka)}</div></div><div class="side"><div class="disc ${cls}">–</div>${chev}</div>`;
     } else {
       const late = t.late >= 1 ? ` <span class="late">+${t.late} min</span>` : "";
       const via = t.change ? ` · bytt på ${esc(t.change)} til ${esc(t.lines[1])}` : "";
-      const later = r.more.length ? `<div class="later">Senere: ${r.more.map(m => clock(m.dep)).join(", ")}</div>` : "";
-      head = `<div class="disc ${cls}" aria-label="Linje ${esc(t.lines[0])}">${esc(t.lines[0])}</div>
-        <div><div class="name">${esc(t.to)}</div><div class="meta"><b>${clock(t.dep)}</b> ${inText(t.dep, now)} fra ${esc(t.from)}${late}${via}</div><div class="later">Gå ${clock(t.leave)} · fremme <b style="color:var(--ink);font-weight:600">${clock(t.arrive)}</b></div>${later}</div>
-        <div class="right"><div class="mins${r === best ? " best" : ""}">${t.min} min</div><div class="marka">${esc(r.marka)}${chev}</div></div>`;
+      const later = r.more.length ? `<div class="meta">Senere: ${r.more.map(m => clock(m.dep)).join(", ")}</div>` : "";
+      head = `<div class="mins">${t.min}<small>min</small></div>
+        <div><div class="name">${esc(t.to)}</div>
+          <div class="meta"><b>${clock(t.dep)}</b> ${inText(t.dep, now)} fra ${esc(t.from)}${late}${via}</div>
+          <div class="meta">Gå ${clock(t.leave)} · fremme <b>${clock(t.arrive)}</b></div>${later}</div>
+        <div class="side"><div class="disc ${cls}" aria-label="Linje ${esc(t.lines[0])}, ${esc(r.marka)}">${esc(t.lines[0])}</div>${chev}</div>`;
     }
     const tours = isOpen ? `<div class="tours"><h3>Turforslag herfra</h3>${(TOURS[r.key] || []).map(x => `
       <div class="tour"><div class="t">${esc(x.t)}${x.season ? `<span class="tag">${esc(x.season)}</span>` : ""}</div>
