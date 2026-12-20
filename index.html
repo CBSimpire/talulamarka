@@ -158,7 +158,7 @@
 // Startpunkt og innfallsporter. Koordinatene er omtrentlige; Entur finner nærmeste T-banestasjon.
 const STARTS = {
   ensjo:   { name: "Gladengveien", lat: 59.91985, lon: 10.79669 },   // Gladengveien, går til Ensjø T-banestasjon
-  helsfyr: { name: "Etterstadsletta", lat: 59.90992, lon: 10.79960 },   // Etterstadsletta, går til Helsfyr T-banestasjon
+  helsfyr: { name: "Etterstadsletta", lat: 59.90992, lon: 10.79960, extra: 3 },   // Etterstadsletta, går til Helsfyr T-banestasjon
 };
 let startKey = "ensjo";
 try { const saved = localStorage.getItem("talulamarka-start"); if (STARTS[saved]) startKey = saved; } catch (e) {}
@@ -240,6 +240,7 @@ async function load() {
     if (json.errors && json.errors.length) throw new Error("Entur: " + json.errors[0].message);
     const data = json.data || {};
     const next = {};
+    const extra = (STARTS[asked].extra || 0) * 60000;   // ekstra gåtid til stasjonen
     for (const p of PLACES) {
       const all = ((data[p.key] && data[p.key].tripPatterns) || []).map(tp => {
         const metro = (tp.legs || []).filter(l => l.mode === "metro" && l.line && l.line.publicCode);
@@ -248,10 +249,10 @@ async function load() {
         const leave = Date.parse(tp.expectedStartTime), end = Date.parse(tp.expectedEndTime);
         if (!(dep > 0)) return null;
         return {
-          dep, leave: leave > 0 ? leave : dep,
+          dep, leave: (leave > 0 ? leave : dep) - extra,
           arrive: end > 0 ? end : (leave > 0 ? leave : dep) + (tp.duration || 0) * 1000,
           late: aimed > 0 ? Math.round((dep - aimed) / 60000) : 0,
-          min: Math.round((tp.duration || (end - leave) / 1000) / 60),
+          min: Math.round((tp.duration || (end - leave) / 1000) / 60 + extra / 60000),
           lines: metro.map(l => l.line.publicCode),
           from: (metro[0].fromPlace && metro[0].fromPlace.name) || "Ensjø",
           change: metro.length > 1 ? (metro[1].fromPlace && metro[1].fromPlace.name) : null,
@@ -277,7 +278,7 @@ async function load() {
 
 function board(now) {
   return PLACES.map(p => {
-    const upcoming = (trips[p.key] || []).filter(t => t.dep >= now - 30000);
+    const upcoming = (trips[p.key] || []).filter(t => t.leave >= now - 30000);
     return { ...p, trip: upcoming[0], more: upcoming.slice(1, 3) };
   }).sort((a, b) => (a.trip ? a.trip.min : 999) - (b.trip ? b.trip.min : 999));
 }
